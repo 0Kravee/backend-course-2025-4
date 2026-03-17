@@ -6,12 +6,28 @@ const { XMLBuilder } = require('fast-xml-parser');
 
 // ── CLI параметри ──────────────────────────────────────────────
 program
-  .requiredOption('-i, --input <path>', 'шлях до вхідного JSON-файлу')
-  .requiredOption('-h, --host <host>', 'адреса сервера')
-  .requiredOption('-p, --port <port>', 'порт сервера', parseInt);
+  .option('-i, --input <path>', 'шлях до вхідного JSON-файлу')
+  .option('-h, --host <host>', 'адреса сервера')
+  .option('-p, --port <port>', 'порт сервера');
 
 program.parse(process.argv);
 const { input, host, port } = program.opts();
+
+// ── Перевірка обов'язкових параметрів ─────────────────────────
+if (!input) {
+  console.error('Missing required option: -i, --input <path>');
+  process.exit(1);
+}
+if (!host) {
+  console.error('Missing required option: -h, --host <host>');
+  process.exit(1);
+}
+if (!port) {
+  console.error('Missing required option: -p, --port <port>');
+  process.exit(1);
+}
+
+const portNumber = parseInt(port);
 
 // ── Перевірка існування вхідного файлу ────────────────────────
 if (!fs.existsSync(input)) {
@@ -111,8 +127,8 @@ const server = http.createServer((req, res) => {
 });
 
 // ── Запуск сервера ─────────────────────────────────────────────
-server.listen(port, host, () => {
-  console.log(`Сервер запущено: http://${host}:${port}`);
+server.listen(portNumber, host, () => {
+  console.log(`Сервер запущено: http://${host}:${portNumber}`);
   console.log(`Вхідний файл: ${path.resolve(input)}`);
   console.log('Доступні параметри запиту:');
   console.log('  ?cylinders=true   — показати кількість циліндрів');
